@@ -252,6 +252,8 @@ export type RespLogin = {
 }
 
 export type RespPlayerInfoData = {
+  showDanCertification?: 0 | 1 | null
+  showDanRating?: 0 | 1 | null
   uid?: number
   username?: string
   name?: string
@@ -773,6 +775,8 @@ export const fetchPlayerLabels = (params: { uid: number }) =>
   getJson<RespPlayerLabel>('/player/label', { params: { touid: params.uid } })
 
 export const savePlayerInfo = (payload: {
+  showDanCertification?: 0 | 1 | null
+  showDanRating?: 0 | 1 | null
   name?: string
   birth?: string
   gender?: number
@@ -784,6 +788,8 @@ export const savePlayerInfo = (payload: {
       birth: payload.birth,
       gender: payload.gender,
       area: payload.area,
+      showDanCertification: payload.showDanCertification ?? undefined,
+      showDanRating: payload.showDanRating ?? undefined,
     },
   })
 
@@ -1107,3 +1113,45 @@ export const register = (payload: {
 
 export const fetchRoomHistoryLog = (params: { mid: string | number }) =>
   getText(`/history/${params.mid}`)
+
+export type DanPlay = {
+  client: string
+  judge: 'A' | 'B' | 'C' | 'D' | 'E'
+  acc: number
+  date: string
+  stats?: [number, number, number, number, number, number]
+}
+type DanResult = {
+  tier?: '开荒' | '证道' | '统御'
+  status: 'PASS' | 'Choke' | 'FAIL' | 'NONE'
+  line: number
+  play?: DanPlay
+}
+export type DanRecord = DanResult & {
+  best?: DanPlay
+  singles?: (DanResult & { skill: string; cid: number; title: string; first?: DanResult })[]
+}
+export type DanRating = {
+  score: string
+  max: number
+  axes: { name: string; value: number; label: string; cid: number }[]
+}
+export type DanSet = {
+  series?: 'v3' | 'v4' | 'wu' | '6k' | 'ring' | 'catch'
+  name?: string
+  mode: number
+  keyCount?: number
+  version: string
+  courses: {
+    cid: number
+    label: string
+    mark?: string
+    group?: string
+    standard: DanRecord
+    gokou?: DanRecord
+  }[]
+  rating?: { lifetime?: DanRating; year?: DanRating; gokou?: { lifetime?: DanRating; year?: DanRating } }
+}
+
+export const fetchPlayerDan = (touid: number) =>
+  getJson<PackBase & { data?: { uid: number; sets: DanSet[] } }>('/player/dan', { params: { touid } })

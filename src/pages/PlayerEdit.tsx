@@ -1,3 +1,4 @@
+import '../styles/dan.css'
 import { type ChangeEvent, useEffect, useMemo, useState } from 'react'
 import AvatarImage from '../components/AvatarImage'
 import PageLayout from '../components/PageLayout'
@@ -59,6 +60,8 @@ function PlayerEditPage() {
   const { t } = useI18n()
   const auth = UseAuthModal()
   const [info, setInfo] = useState<RespPlayerInfoData>()
+  const [showDan, setShowDan] = useState(true)
+  const [showRating, setShowRating] = useState(true)
   const [infoError, setInfoError] = useState('')
   const [loadingInfo, setLoadingInfo] = useState(false)
   const [form, setForm] = useState<PlayerFormState>({
@@ -103,6 +106,8 @@ function PlayerEditPage() {
           return
         }
         setInfo(data)
+        setShowDan(data.showDanCertification !== 0)
+        setShowRating(data.showDanRating !== 0)
         const genderValue = data.gender
         const normalizedGender =
           genderValue === 1 || genderValue === 2 || genderValue === 3
@@ -186,6 +191,9 @@ function PlayerEditPage() {
         gender: Number(form.gender),
         area: Number(form.area),
         birth: formatBirthPayload(form.birth),
+        showDanCertification: info?.showDanCertification === undefined ? undefined : showDan ? 1 : 0,
+        showDanRating: info?.showDanRating === undefined || info?.showDanCertification === undefined
+          ? undefined : showRating ? 1 : 0,
       })
       if (resp.code !== 0) {
         setSaveError(errorFromCode(resp.code))
@@ -351,6 +359,22 @@ function PlayerEditPage() {
                   />
                 </label>
               </div>
+              {info?.showDanCertification !== undefined && (
+                <fieldset className="dan-settings">
+                  <legend>{t('dan.display')}</legend>
+                  <label>
+                    <input type="checkbox" checked={showDan} onChange={e => setShowDan(e.target.checked)} />
+                    {t('dan.show')}
+                  </label>
+                  {info.showDanRating !== undefined && (
+                    <label>
+                      <input type="checkbox" disabled={!showDan} checked={showDan && showRating}
+                        onChange={e => setShowRating(e.target.checked)} />
+                      {t('dan.rating')}
+                    </label>
+                  )}
+                </fieldset>
+              )}
               <div className="song-editor-footer">
                 <p className="song-hint">{t('player.edit.hint')}</p>
                 {saveError && <p className="song-error">{saveError}</p>}

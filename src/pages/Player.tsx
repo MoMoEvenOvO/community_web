@@ -1,3 +1,5 @@
+import { useDanSets } from "../components/useDanSets";
+import { DanProfile } from "../components/DanProfile";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ChartCard from "../components/ChartCard";
 import AvatarImage from '../components/AvatarImage'
@@ -89,6 +91,9 @@ function PlayerPage() {
   const session = getSession();
 
   const [info, setInfo] = useState<RespPlayerInfoData>();
+  const sets = useDanSets(playerId && info?.uid === playerId &&
+    info.showDanCertification !== undefined && info.showDanCertification !== 0 ? playerId : undefined);
+  const [danIndex, setDanIndex] = useState(0);
   const [infoError, setInfoError] = useState("");
   const [infoLoading, setInfoLoading] = useState(false);
 
@@ -664,6 +669,10 @@ function PlayerPage() {
       )}
 
       <div className="content-container player-body">
+        {sets.length > 0 && (
+          <DanProfile sets={sets} index={danIndex} select={setDanIndex}
+            rating={info?.showDanRating === 1 || info?.showDanRating === null} />
+        )}
         <div className="player-tabs">
           <button
             className={activeTab === "activity" ? "active" : ""}
@@ -825,7 +834,15 @@ function PlayerPage() {
                   key={`${item.mode ?? idx}-${item.rank ?? idx}`}
                 >
                   <div className="player-rank-head">
-                    <span className="pill ghost">{modeLabel(item.mode)}</span>
+                    {sets.some(set => set.mode === item.mode) ? (
+                      <button type="button" className="pill ghost" aria-label={modeLabel(item.mode) + " · " + t("dan.title")}
+                        onClick={() => {
+                          setDanIndex(sets.findIndex(set => set.mode === item.mode));
+                          document.getElementById("player-dan")?.focus();
+                        }}>
+                        {modeLabel(item.mode)}
+                      </button>
+                    ) : <span className="pill ghost">{modeLabel(item.mode)}</span>}
                   </div>
                   <p className="player-rank-pos">
                     {t("player.rank.position", {
