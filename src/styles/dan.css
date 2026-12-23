@@ -302,3 +302,9 @@
     padding: 10px;
   }
 }
+
+.dan-modes { margin-block: 0 12px; gap: 8px; }
+.dan-modes button { cursor: pointer; }
+.dan-modes [aria-pressed="true"] { background: var(--color-text); color: var(--color-surface); }
+.dan-panel button:disabled { opacity: .35; cursor: default; }
+.dan-mode-empty { color: var(--color-muted); }

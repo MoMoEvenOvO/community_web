@@ -1122,7 +1122,6 @@ export type DanPlay = {
   stats?: [number, number, number, number, number, number]
 }
 type DanResult = {
-  tier?: '开荒' | '证道' | '统御'
   status: 'PASS' | 'Choke' | 'FAIL' | 'NONE'
   line: number
   play?: DanPlay
@@ -1137,7 +1136,7 @@ export type DanRating = {
   axes: { name: string; value: number; label: string; cid: number }[]
 }
 export type DanSet = {
-  series?: 'v3' | 'v4' | 'wu' | '6k' | 'ring' | 'catch'
+  series?: 'v3' | 'v4' | '6k' | 'ring' | 'catch'
   name?: string
   mode: number
   keyCount?: number

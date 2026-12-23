@@ -91,7 +91,7 @@ function Result({ record, track }: { record: DanRecord; track: Track }) {
     <>
       <div className="dan-row">
         <b data-result={status}>
-          {status === 'NONE' ? t('dan.none') : (record.tier ?? status)}
+          {status === 'NONE' ? t('dan.none') : status}
         </b>
         {play && (
           <>
@@ -143,8 +143,7 @@ function Result({ record, track }: { record: DanRecord; track: Track }) {
                   <div className="dan-row">
                     <b>{s.skill}</b>
                     <b className="dan-more" data-result={row?.status}>
-                      {row?.tier ??
-                        (row && row.status !== 'NONE' ? row.status : '—')}
+                      {(row && row.status !== 'NONE' ? row.status : '—')}
                     </b>
                   </div>
                   <p>{s.title}</p>
@@ -242,19 +241,17 @@ export function DanProfile({
   const selected = sets[index] ?? sets[0]
   const visible = sets.filter(
     (s) =>
-      s.mode === selected.mode &&
+      s === selected &&
       s.keyCount === selected.keyCount &&
       s.courses.length,
   )
   const name = (s: DanSet) =>
     s.name ??
-    (s.series === 'wu'
-      ? '大勿段'
-      : [modeLabel(s.mode), s.keyCount ? s.keyCount + 'K' : '', s.version]
+    ([modeLabel(s.mode), s.keyCount ? s.keyCount + 'K' : '', s.version]
           .filter(Boolean)
           .join(' '))
   const available = (s: DanSet) =>
-    s.series !== 'wu' && s.courses.some((c) => c.gokou)
+    s.courses.some((c) => c.gokou)
   const list = (s: DanSet, key: Track) => s.courses.filter((c) => c[key])
   const highest = (s: DanSet, key: Track) =>
     list(s, key)
@@ -283,9 +280,7 @@ export function DanProfile({
     )
   function banner(s: DanSet, c: Course) {
     const file =
-      s.series === 'wu'
-        ? 'wu'
-        : s.mode === 3
+      s.mode === 3
           ? 'catch'
           : s.mode === 6
             ? 'ring'
@@ -311,12 +306,17 @@ export function DanProfile({
       </button>
     ))
   }
+  const ruleLabel = (s: DanSet) => {
+    const rule = s.series === 'ring' ? 'E ≥ 97%' :
+      s.series === 'catch' || s.series === '6k' ? 'C ≥ 96%' : ''
+    return rule ? <small>{rule} · {t('dan.clean')}</small> : null
+  }
   const groups = [...new Set(courses.map((c) => c.group ?? ''))]
   return (
-    <section className="dan-panel" id="player-dan" tabIndex={-1}>
+    <section className="dan-panel">
       <div className="dan-row">
         <b>{t('dan.title')}</b>
-        {sets.length > 1 && (
+        {sets.length === 1 ? <span>{name(selected)}</span> : (
           <select
             aria-label={t('dan.title')}
             value={index}
@@ -329,16 +329,18 @@ export function DanProfile({
             ))}
           </select>
         )}
+        {ruleLabel(selected)}
         {visible.some(available) && tabs(track, setTrack)}
         <button className="dan-more" onClick={() => open(selected)}>
           {t('dan.records')}
         </button>
-        {rating && sets.some((s) => s.rating) && (
+        {rating && selected.rating && (
           <button className="dan-accent" onClick={() => open(selected, true)}>
             {t('dan.rating')}
           </button>
         )}
       </div>
+      {selected.series === 'v4' && !selected.courses.length && <p>{t('dan.empty')}</p>}
       {visible.map((s) => {
         const k = available(s) ? track : 'standard'
         const peak = highest(s, k)
@@ -359,7 +361,7 @@ export function DanProfile({
                   {record?.play && <Score play={record.play} />}
                 </span>
                 <small>
-                  {name(s)} · {t('dan.high')} {record?.tier}
+                  {name(s)} · {t('dan.high')}
                 </small>
               </span>
               <span className="dan-more">
@@ -391,8 +393,7 @@ export function DanProfile({
                         {banner(s, c)}
                         <Logo course={c} track={k} />
                         <b data-result={r.status}>
-                          {r.tier ??
-                            (r.status === 'NONE' ? t('dan.none') : r.status)}
+                          {(r.status === 'NONE' ? t('dan.none') : r.status)}
                         </b>
                         {r.play ? <Score play={r.play} /> : <span>—</span>}
                         <time>{r.play?.date}</time>›
@@ -420,7 +421,7 @@ export function DanProfile({
         }}
       >
         <div className="dan-row">
-          <b>{name(active)}</b>
+          <b>{name(active)}</b>{ruleLabel(active)}
           <button
             className="dan-more"
             aria-pressed={!view.skills}
@@ -428,7 +429,7 @@ export function DanProfile({
           >
             {t('dan.records')}
           </button>
-          {rating && sets.some((s) => s.rating) && (
+          {rating && active.rating && (
             <button
               aria-pressed={view.skills}
               onClick={() => setView({ ...view, skills: true })}
@@ -444,11 +445,14 @@ export function DanProfile({
           </button>
         </div>
         <div className="dan-row">
-          {sets.map((s, i) => (
+          {sets.length > 1 && sets.map((s, i) => (
             <button
               key={i}
               aria-pressed={active === s}
-              onClick={() => setView({ ...view, index: i, cid: 0 })}
+              onClick={() => {
+                select(i)
+                setView({ ...view, index: i, cid: 0, skills: view.skills && !!s.rating })
+              }}
             >
               {name(s)}
             </button>

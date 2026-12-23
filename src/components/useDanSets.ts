@@ -18,6 +18,7 @@ export function useDanSets(uid?: number) {
             sets: data.sets.filter(
               (s) =>
                 Array.isArray(s?.courses) &&
+                (!s.series || ['v3', 'v4', '6k', 'ring', 'catch'].includes(s.series)) &&
                 (s.courses.length || s.series === 'v4') &&
                 s.courses.every((c) => c?.standard?.status),
             ),

@@ -1,5 +1,5 @@
 import { useDanSets } from "../components/useDanSets";
-import { DanProfile } from "../components/DanProfile";
+import { DanModes } from "../components/DanModes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ChartCard from "../components/ChartCard";
 import AvatarImage from '../components/AvatarImage'
@@ -93,7 +93,7 @@ function PlayerPage() {
   const [info, setInfo] = useState<RespPlayerInfoData>();
   const sets = useDanSets(playerId && info?.uid === playerId &&
     info.showDanCertification !== undefined && info.showDanCertification !== 0 ? playerId : undefined);
-  const [danIndex, setDanIndex] = useState(0);
+  const [danMode, setDanMode] = useState<number>();
   const [infoError, setInfoError] = useState("");
   const [infoLoading, setInfoLoading] = useState(false);
 
@@ -670,7 +670,8 @@ function PlayerPage() {
 
       <div className="content-container player-body">
         {sets.length > 0 && (
-          <DanProfile sets={sets} index={danIndex} select={setDanIndex}
+          <DanModes sets={sets} mode={danMode ?? (sets.some(s => s.mode === 0) ? 0 : sets[0].mode)} changeMode={setDanMode}
+            modes={ranks.flatMap(r => r.mode === undefined ? [] : [r.mode])}
             rating={info?.showDanRating === 1 || info?.showDanRating === null} />
         )}
         <div className="player-tabs">
@@ -834,10 +835,10 @@ function PlayerPage() {
                   key={`${item.mode ?? idx}-${item.rank ?? idx}`}
                 >
                   <div className="player-rank-head">
-                    {sets.some(set => set.mode === item.mode) ? (
+                    {sets.length > 0 && item.mode !== undefined ? (
                       <button type="button" className="pill ghost" aria-label={modeLabel(item.mode) + " · " + t("dan.title")}
                         onClick={() => {
-                          setDanIndex(sets.findIndex(set => set.mode === item.mode));
+                          setDanMode(item.mode);
                           document.getElementById("player-dan")?.focus();
                         }}>
                         {modeLabel(item.mode)}
