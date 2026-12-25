@@ -33,7 +33,7 @@ function Logo({ course, track }: { course?: Course; track: Track }) {
     />
   )
 }
-const allowedMods = ['Const', 'Flip', 'Dash', 'Rush', 'Random']
+const allowedMods = ['Const', 'Flip', 'Dash', 'Rush', 'Random', 'Death']
 function DanMods({ mods }: { mods?: string[] }) {
   if (!Array.isArray(mods) || !mods.length) return null
   const unknown = mods.filter(m => typeof m === 'string' && !resolveModKey(m))
