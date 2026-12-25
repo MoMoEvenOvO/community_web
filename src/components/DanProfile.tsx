@@ -378,7 +378,7 @@ export function DanProfile({
         const hasGokou = k === 'standard' && all.some(c => c.gokou?.status === 'PASS')
         const filter = filters[id] === 'gokouPass' && !hasGokou ? 'all53' : filters[id] ?? 'all53'
         const matches = (c: Course, f: string) => courseMatches(c,k,f)
-        const rows = all.slice().reverse().filter(c => filter === 'all53' ? c !== peak : matches(c, filter))
+        const rows = all.slice().reverse().filter(c => filter === 'all53' || matches(c, filter))
         const dates = all.filter(c => c[k]?.status === 'PASS' && c[k]?.play?.date)
           .sort((a,b) => b[k]!.play!.date.localeCompare(a[k]!.play!.date))
         return (
@@ -427,7 +427,6 @@ export function DanProfile({
                   </button>)}
                 </div>
                 {!rows.length && filter !== 'all53' && <p>{t('dan.none')}</p>}
-                {filter === 'all53' && record && <Result earned={k === 'standard' && peak?.gokou?.status === 'PASS'} series={s.series} mark={peak?.mark} key={peak?.cid} record={record} track={k} />}
                 {rows
                   .map((c) => {
                     const r = courseView(c,k)
